@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>陰陽師塔羅｜線上抽牌・AI 解讀</title>
-<meta name="description" content="陰陽師塔羅線上抽牌：單張指引、事件發展、戀人關係、身心靈狀態、課題牌陣與不限張數的自由抽牌。輸入你的問題，抽牌後由 AI 結合牌義為你解讀，精緻溫柔地看清方向。">
-<meta property="og:title" content="陰陽師塔羅｜線上抽牌・AI 解讀">
+<title>陰陽師塔羅｜線上抽牌</title>
+<meta name="description" content="陰陽師塔羅線上抽牌：單張指引、事件發展、戀人關係、身心靈狀態、課題牌陣與不限張數的自由抽牌。輸入你的問題，抽牌後結合牌義為你解讀，精緻溫柔地看清方向。">
+<meta property="og:title" content="陰陽師塔羅｜線上抽牌">
 <meta property="og:description" content="輸入問題，抽一組牌，讓陰陽師塔羅溫柔地陪你看清方向。">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <style>
 :root{--bg:#1d102e;--panel:#2a1844;--gold:#c9a35c;--gold2:#e8cf9a;--ink:#f3ead8;--muted:#cbbd9d;--red:#9e4638}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 520px at 50% -12%,#332052,var(--bg));color:var(--ink);font-family:"Noto Serif TC","Songti TC",serif;line-height:1.8}
@@ -181,17 +183,114 @@ footer{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.2em;m
  .reading p,.summary{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 首頁標題：五芒星・鳥居在上，紅印章直式落款在標題右側 */
+.crest{display:flex;align-items:flex-end;justify-content:center;gap:14px;color:var(--gold);opacity:.85;line-height:1}
+.crest svg{display:block}
+.title-row{display:flex;align-items:center;justify-content:center;gap:12px}
+.title-row h1{margin:8px 0 2px}
+.seal-v{writing-mode:vertical-rl;background:var(--red);color:#f7ece2;font-size:9px;letter-spacing:.28em;line-height:1;padding:7px 3px 5px;border-radius:2px;opacity:.88;transform:none;flex:0 0 auto}
+@media(max-width:560px){.crest{gap:11px}.crest .pent{width:26px;height:26px}.crest .torii{width:44px;height:30px}.title-row{gap:9px}.seal-v{font-size:8.5px;padding:6px 2.5px 4px}}
+
+/* 首頁嚴格照原版截圖 */
+body{background:
+ radial-gradient(circle at 50% 0,rgba(74,48,116,.35),transparent 520px),
+ radial-gradient(circle at 25px 25px,transparent 23px,rgba(201,163,92,.045) 24px,transparent 25px),
+ radial-gradient(circle at 75px 75px,transparent 23px,rgba(201,163,92,.04) 24px,transparent 25px),
+ linear-gradient(180deg,#211239,#170b29 55%,#140922);
+ background-size:auto,100px 100px,100px 100px,auto}
+.wrap{max-width:760px;padding:34px 22px 70px}
+header{padding:8px 0 0}
+.crest{display:block;opacity:.95}
+.crest svg{margin:auto}
+.title-row{gap:14px;margin-top:8px}
+.title-row h1{font-size:40px;letter-spacing:.28em;text-indent:.28em;margin:0;color:#e6c98d}
+.seal-v{font-size:13px;letter-spacing:.22em;padding:10px 5px 8px;background:#a34a38;opacity:1;border-radius:3px}
+.kana{margin-top:8px;font-size:14px;letter-spacing:.42em;text-indent:.42em;color:#a99ac4}
+.sub{display:none}
+.divider{display:flex;align-items:center;gap:18px;max-width:620px;margin:22px auto 8px;color:#d8b978;opacity:1;font-size:15px;letter-spacing:.55em;text-indent:.55em;white-space:nowrap}
+.divider:before,.divider:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(201,163,92,.65),transparent)}
+#setup.panel{background:transparent;border:0;outline:0;box-shadow:none;padding:18px 0 0;margin:0}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 18px;max-width:680px;margin:auto}
+.chip{padding:15px 8px;font-size:18px;letter-spacing:.14em;border-radius:999px;color:#d9cfee;background:rgba(28,16,52,.55);border-color:rgba(201,163,92,.28)}
+.chip.sel{background:linear-gradient(180deg,#e8cf9a,#c9a35c);color:#2a1a08;border-color:#e8cf9a;font-weight:600}
+.chip.free{border-style:dashed;color:#e8cf9a;background:transparent}
+.chip.free.sel{background:linear-gradient(180deg,#e8cf9a,#c9a35c);color:#2a1a08}
+.intro{position:relative;max-width:none;margin:30px 0 0;padding:28px 24px 30px;border:1px solid rgba(201,163,92,.28);border-radius:2px;background:rgba(24,13,45,.55)}
+.intro:before,.intro:after{content:"";position:absolute;width:18px;height:18px;border-color:rgba(232,207,154,.75);border-style:solid}
+.intro:before{left:8px;top:8px;border-width:1px 0 0 1px}
+.intro:after{right:8px;bottom:8px;border-width:0 1px 1px 0}
+.intro-head{gap:22px}
+.intro-head b{font-size:24px;letter-spacing:.22em;color:#e8cf9a}
+.intro-head span{font-size:17px;letter-spacing:.12em;color:#c9bce0}
+#introPos{display:none}
+.intro .fit{margin-top:24px;font-size:18px;letter-spacing:.1em;color:#efe6d2}
+.qrow{margin-top:28px;gap:20px}
+.qrow input[type=text]{padding:18px 20px;border-radius:2px;font-size:17px;background:rgba(24,13,45,.55);border-color:rgba(201,163,92,.25)}
+.qrow input::placeholder{color:#b7a9cc}
+.qrow .toggle{font-size:17px;color:#efe6d2;letter-spacing:.15em}
+.toggle input{appearance:none;-webkit-appearance:none;width:58px;height:32px;border-radius:999px;border:1px solid rgba(232,207,154,.7);background:#3b2566;position:relative;cursor:pointer;flex:0 0 auto}
+.toggle input:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#8d7aa8;transition:.2s}
+.toggle input:checked:after{left:29px;background:#e8cf9a}
+.deckrow{flex-direction:column;gap:26px;margin-top:42px}
+.deckrow img{width:112px;border-radius:5px;box-shadow:0 18px 36px rgba(0,0,0,.35)}
+.calm{color:#d8b978;letter-spacing:.42em;text-indent:.42em;font-size:16px}
+.deckrow .primary{width:min(430px,82%);padding:20px 30px;border-radius:2px;font-size:20px;letter-spacing:.45em;text-indent:.45em;background:linear-gradient(180deg,#e3c98f,#c39d58)}
+footer{margin-top:90px;color:#c9bce0;letter-spacing:.28em;line-height:2.2;font-size:15px}
+footer .foot-crest{color:#c9a35c;opacity:.8;margin-bottom:18px}
+footer .seigaiha{height:26px;opacity:.35;margin:8px auto 24px;background:radial-gradient(circle at 50% 100%,transparent 17px,rgba(201,163,92,.55) 18px,transparent 19px),radial-gradient(circle at 0 100%,transparent 17px,rgba(201,163,92,.4) 18px,transparent 19px),radial-gradient(circle at 100% 100%,transparent 17px,rgba(201,163,92,.4) 18px,transparent 19px);background-size:52px 26px;background-repeat:repeat-x}
+footer .foot-kana{color:#a99ac4;letter-spacing:.5em;text-indent:.5em}
+@media(max-width:560px){
+ .wrap{min-height:auto;display:block;padding:26px 18px 60px}
+ header{padding:4px 0 0}
+ .crest svg{width:190px;height:auto}
+ .title-row{gap:10px;margin-top:10px}
+ .title-row h1{font-size:32px;letter-spacing:.22em;text-indent:.22em}
+ .seal-v{font-size:11.5px;padding:8px 4px 6px}
+ .kana{font-size:12px}
+ .divider{margin:18px auto 4px;font-size:13px;gap:12px}
+ #setup{flex:none;display:block;padding:16px 0 0;margin:0;gap:0}
+ .chips{gap:13px 12px}
+ .chip{padding:12px 4px;font-size:15.5px}
+ .intro{margin-top:26px;padding:24px 14px 26px}
+ .intro-head{gap:14px}
+ .intro-head b{font-size:20px;letter-spacing:.16em}
+ .intro-head span{font-size:14.5px}
+ .intro .fit{font-size:15.5px;margin-top:20px;line-height:1.8}
+ .qrow{margin-top:24px;gap:14px}
+ .qrow input[type=text]{padding:15px 14px;font-size:15.5px}
+ .qrow .toggle{font-size:15px;gap:8px}
+ .toggle input{width:50px;height:28px}
+ .toggle input:after{width:20px;height:20px}
+ .toggle input:checked:after{left:25px}
+ .deckrow{gap:24px;margin-top:38px}
+ .deckrow img{width:104px}
+ .calm{font-size:14.5px}
+ .deckrow .primary{padding:17px 20px;font-size:18px}
+ footer{margin-top:76px;font-size:13.5px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-<div class="seal">陰陽師</div>
-<h1>陰陽師塔羅</h1>
+<div class="crest" aria-hidden="true">
+<svg width="210" height="92" viewBox="0 0 210 92" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<path d="M8 28 Q24 20 38 27 M172 27 Q188 20 202 28" stroke-width="1.4" opacity=".65"/>
+<path d="M34 24 Q105 34 176 24"/>
+<path d="M46 42 H164"/>
+<path d="M62 30 V84 M148 30 V84"/>
+<circle cx="105" cy="42" r="31"/>
+<circle cx="105" cy="42" r="36" stroke-dasharray="1 6" opacity=".55"/>
+<path d="M105 16 L122 64 L82 34 L128 34 L88 64 Z"/>
+<path d="M58 88 Q105 80 152 88" stroke-width="1.4" opacity=".65"/>
+</svg>
+</div>
+<div class="title-row"><h1>陰陽師塔羅</h1><span class="seal-v">陰陽師</span></div>
 <div class="kana">おんみょうじ・たろっと</div>
 <div class="sub">逢魔之時，靜心問牌</div>
 </header>
-<div class="divider">⛤ ── ✦ ── ⛤</div>
+<div class="divider">☆ 抽牌問事 ☆</div>
 
 <section class="panel" id="setup">
 <div class="chips" id="spreads" role="group" aria-label="選擇牌陣"></div>
@@ -201,11 +300,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.2em;m
 <p class="fit" id="introFit"></p>
 </div>
 <div class="qrow">
-<input type="text" id="q" maxlength="200" aria-label="心中所問（可留空）" placeholder="心中所問（可留空）">
+<input type="text" id="q" maxlength="200" aria-label="想問的問題，可留空默念" placeholder="想問的問題，可留空默念（例：這份工作適合我嗎？）">
 <label class="toggle"><input type="checkbox" id="revToggle" checked> 逆位</label>
 </div>
 <div class="deckrow">
 <img src="cards/百鬼牌卡-印刷-01.jpg" alt="牌組">
+<div class="calm">靜下心，想著你的問題</div>
 <button class="primary" id="draw">開始洗牌</button>
 </div>
 </section>
@@ -259,7 +359,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.2em;m
 </div>
 </div>
 </section>
-<footer>陰陽五行・逢魔之時<br>陰陽師塔羅</footer>
+<footer>
+<div class="foot-crest" aria-hidden="true"><svg width="110" height="70" viewBox="0 0 110 70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M55 4 L68 38 L38 18 H72 L42 38 Z"/><circle cx="55" cy="25" r="2.5" fill="#a34a38" stroke="none"/><path d="M14 50 Q55 42 96 50"/><path d="M24 60 H86"/><path d="M38 54 V68 M72 54 V68"/></svg></div>
+<div class="seigaiha" aria-hidden="true"></div>
+<div class="foot-kana">おんみょうじ・たろっと</div>
+<div>陰陽師塔羅・原創牌卡</div>
+<div>牌面映照的是當下的心，命運仍握在自己手中</div>
+</footer>
 </div>
 <div class="stickybar hidden" id="freeBar">
 <span class="count" id="freeCount" aria-live="polite">已抽 0 張</span>
@@ -271,11 +377,11 @@ const CARDS=[{"name": "愚人", "img": "cards/百鬼牌卡-愚人-02.jpg", "kw":
 const BACK="cards/百鬼牌卡-印刷-01.jpg";
 
 const SPREADS=[
- {name:"單張指引",desc:"1 張・今日方向",fit:"適合：今日方向、快速決定、先看一個提醒",pos:["指引"]},
- {name:"事件發展",desc:"3 張・過去現在未來",fit:"適合：看一件事如何發展、接下來會怎麼走",pos:["過去","現在","未來"]},
- {name:"課題牌陣",desc:"6 張・三層 1/2/3",fit:"適合：反覆出現的人生課題，想看深一點",pos:["課題核心","內在根源","外在處境","過去的影響","此刻的選擇","未來的轉化"]},
- {name:"戀人關係",desc:"6 張・自己與對方",fit:"適合：兩個人各自的狀態與關係走向",pos:["自己・過去","自己・現在","自己・未來","對方・過去","對方・現在","對方・未來"]},
- {name:"身心靈狀態",desc:"4 張・身心靈",fit:"適合：最近狀態不對，先看自己哪裡失衡",pos:["生理／物理","情感／情緒","心智／認知","靈魂／靈性"]}
+ {name:"單張指引",desc:"1 張・今日方向",fit:"適合問今日方向、快速決定、先看一個提醒。",pos:["指引"]},
+ {name:"事件發展",desc:"3 張・過去／現在／未來",fit:"適合問工作、感情、計畫會如何發展。",pos:["過去","現在","未來"]},
+ {name:"課題牌陣",desc:"6 張・三層 1/2/3",fit:"適合問反覆出現的人生課題，想看深一點。",pos:["課題核心","內在根源","外在處境","過去的影響","此刻的選擇","未來的轉化"]},
+ {name:"戀人關係",desc:"6 張・自己與對方",fit:"適合問兩個人各自的狀態與關係走向。",pos:["自己・過去","自己・現在","自己・未來","對方・過去","對方・現在","對方・未來"]},
+ {name:"身心靈狀態",desc:"4 張・身心靈",fit:"適合問最近狀態不對，先看自己哪裡失衡。",pos:["生理／物理","情感／情緒","心智／認知","靈魂／靈性"]}
 ];
 const FAN_COUNT=78;
 let mode='spread',sel=1,queue=[],fan=[],drawn=[],phase='setup',aiToken=0,finalSummary='';
@@ -325,14 +431,14 @@ SPREADS.forEach((s,i)=>{const d=document.createElement('button');d.type='button'
  d.onclick=pick;
  spEl.appendChild(d)});
 const freeChip=document.createElement('button');freeChip.type='button';freeChip.className='chip free';freeChip.id='freeEntry';
-freeChip.textContent='⛤ 自由抽牌';freeChip.setAttribute('aria-pressed','false');
+freeChip.textContent='自由抽牌';freeChip.setAttribute('aria-pressed','false');
 spEl.appendChild(freeChip);
 function syncSetup(){
  document.querySelectorAll('.chip:not(.free)').forEach((e,j)=>{e.classList.toggle('sel',mode==='spread'&&j===sel);e.setAttribute('aria-pressed',mode==='spread'&&j===sel)});
  $('freeEntry').classList.toggle('sel',mode==='free');
  $('freeEntry').setAttribute('aria-pressed',mode==='free');
- if(mode==='free'){$('introName').textContent='⛤ 自由抽牌';$('introMeta').textContent='不限張數';$('introPos').textContent='一張一張抽，點了立刻翻開，抽到夠了再喊停';$('introFit').textContent='適合：補牌、澄清，或不想被牌陣限制的時候'}
- else{const sp=SPREADS[sel];$('introName').textContent=sp.name;$('introMeta').textContent=sp.desc;$('introPos').textContent=sp.pos.join(' ・ ');$('introFit').textContent=sp.fit}
+ if(mode==='free'){$('introName').textContent='自由抽牌';$('introMeta').textContent='不限張數';$('introPos').textContent='一張一張抽，點了立刻翻開，抽到夠了再喊停';$('introFit').textContent='適合補牌、澄清，或不想被牌陣限制的時候。'}
+ else{const sp=SPREADS[sel];$('introName').textContent=sp.name+'牌陣';$('introMeta').textContent=sp.desc;$('introPos').textContent=sp.pos.join(' ・ ');$('introFit').textContent=sp.fit}
 }
 const pickFree=()=>{mode='free';syncSetup()};
 $('freeEntry').onclick=pickFree;
