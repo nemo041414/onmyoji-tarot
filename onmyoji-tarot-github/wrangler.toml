@@ -3,5 +3,5 @@ compatibility_date = "2026-12-01"
 pages_build_output_dir = "."
 
 # Workers AI 綁定（免費額度 10,000 Neurons/天，不需 API 金鑰）
-[[ai]]
+[ai]
 binding = "AI"
