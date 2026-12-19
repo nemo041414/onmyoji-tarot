@@ -52,6 +52,7 @@ button:disabled{opacity:.4;cursor:default}
 .fan img{width:100%;aspect-ratio:413/709;object-fit:cover;display:block}
 .fan button:hover,.fan button:focus-visible{border-color:var(--gold2);transform:translateY(-8px);z-index:5}
 .board{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:16px 0}
+.board .row-break{flex-basis:100%;height:0}
 .slot{text-align:center;width:150px}
 .slot .pos{color:var(--gold2);letter-spacing:.15em;font-size:14px;margin-bottom:6px}
 .slot img{width:150px;aspect-ratio:413/709;object-fit:contain;border-radius:8px;border:1px solid rgba(201,163,92,.38);background:#12081f;box-shadow:0 12px 30px rgba(0,0,0,.18);transition:transform .6s}
@@ -469,7 +470,7 @@ const SPREADS=[
  {name:"單張指引",desc:"1 張",fit:"適合問今日方向、快速決定、先看一個提醒。",pos:["指引"]},
  {name:"事件發展",desc:"3 張",fit:"適合問工作、感情、計畫會如何發展。",pos:["過去","現在","未來"]},
  {name:"身心靈狀態",desc:"4 張",fit:"適合問最近狀態不對，先看自己哪裡失衡。",pos:["生理／物理","情感／情緒","心智／認知","靈魂／靈性"]},
- {name:"課題牌陣",desc:"6 張",fit:"適合問反覆出現的人生課題，想看深一點。",pos:["課題核心","內在根源","外在處境","過去的影響","此刻的選擇","未來的轉化"]},
+ {name:"課題牌陣",desc:"6 張",fit:"適合問反覆出現的人生課題，想看深一點。",pos:["課題","現況一","現況二","下一步建議一","下一步建議二","下一步建議三"]},
  {name:"戀人關係",desc:"6 張",fit:"適合問兩個人各自的狀態與關係走向。",pos:["自己・過去","自己・現在","自己・未來","對方・過去","對方・現在","對方・未來"]}
 ];
 const FAN_COUNT=78;
@@ -592,13 +593,14 @@ $('randomOne').onclick=()=>{if(!fan.length)refillFan();if(fan.length)takeFromFan
 $('reshuffle').onclick=start;
 function renderBoard(){
  const b=$('board');b.innerHTML='';
- drawn.forEach(d=>{const s=document.createElement('div');s.className='slot'+(d.justFlipped?' just-flipped':'');
+ drawn.forEach((d,di)=>{const s=document.createElement('div');s.className='slot'+(d.justFlipped?' just-flipped':'');
   const img='<img alt="'+(d.flipped?d.card.name:'牌背')+'" src="'+(d.flipped?d.card.img:BACK)+'" class="'+(d.flipped&&d.rev?'rev':'')+'">';
   s.innerHTML='<div class="pos">'+d.position+'</div>'+
    (phase==='flip'&&!d.flipped?'<button aria-label="翻開'+d.position+'">'+img+'</button>':img)+
    '<div class="nm">'+(d.flipped?d.card.name+(d.rev?'（逆位）':'（正位）'):'')+'</div>';
   const btn=s.querySelector('button');if(btn)btn.onclick=()=>flipOne(d);
-  b.appendChild(s);d.justFlipped=false});
+  b.appendChild(s);d.justFlipped=false;
+  if(mode==='spread'&&sel===3&&(phase==='flip'||phase==='done')&&(di===0||di===2)){const br=document.createElement('div');br.className='row-break';b.appendChild(br)}});
 }
 function renderFlip(){
  $('stage').dataset.phase='flip';$('fan').classList.add('hidden');$('pickControls').classList.add('hidden');
@@ -642,7 +644,7 @@ var SCARDS=[["愚人", ["全新開始", "天真無畏", "直覺"], "像第一次
 var SHORT_POS = {
 "1":["核心"],
 "3":["過去","現在","未來"],
-"6":["核心","內在","外在","過去","選擇","轉化"],
+"6":["課題","現況一","現況二","下一步建議一","下一步建議二","下一步建議三"],
 "lover":["自己過去","自己現在","自己未來","對方過去","對方現在","對方未來"],
 "mind":["生理","情感","心智","靈魂"]
 };
@@ -803,7 +805,7 @@ var w = 1;
 if(!isFree() && state.spreadKey === "lover"){
 w = (i === 2 || i === 5)? 1.6: (i === 1 || i === 4)? 1.3: 0.8;
 } else if(!isFree() && state.spreadKey === "6"){
-w = (i === 4 || i === 5)? 1.6: (i === 0)? 1.2: 0.9;
+w = (i >= 3)? 1.6: (i === 0)? 1.2: 1.0;
 } else if(!isFree() && state.spreadKey === "mind"){
 w = 1;
 } else {
@@ -816,7 +818,7 @@ return wsum? sum / wsum: 0;
 }
 function stuckIndex(){
 var priority = isFree()? null: {
-"3":[1,2,0], "6":[4,1,2,0,3,5], "lover":[1,4,2,5,0,3], "mind":[0,1,2,3], "1":[0]
+"3":[1,2,0], "6":[1,2,0,3,4,5], "lover":[1,4,2,5,0,3], "mind":[0,1,2,3], "1":[0]
 }[state.spreadKey];
 var order = priority || state.picked.map(function(_, i){ return i;})
 .sort(function(a, b){ return Math.abs(a - (state.picked.length - 1) / 2) - Math.abs(b - (state.picked.length - 1) / 2);});
@@ -854,15 +856,20 @@ var fut = tone(2) < 0
 return "這條線從" + refOf(0) + "開始，那是起點：" + core(0) + "。" + mid + fut;
 }
 if(!isFree() && state.spreadKey === "6"){
-var innerOuter = (tone(1) < 0 && tone(2) < 0)
-? "內外兩邊同時卡著，所以這件事才會反覆出現、怎麼推都推不動。"
+var nowPair = (tone(1) < 0 && tone(2) < 0)
+? "現況兩張同時卡著，所以課題才會反覆出現、怎麼推都推不動，先鬆開現況，課題才有出口。"
 : (tone(1) >= 0 && tone(2) >= 0)
-? "內外兩邊其實是呼應的，根源不在對抗，而在還沒被好好運用。"
-: "一邊順、一邊卡，落差就在這裡——順的那邊是你的資源，卡的那邊是功課。";
-return "先看核心，" + refOf(0) + "定調了這件事的本質：" + core(0) + "。" +
-"往下挖根源：內在根源的" + nameOf(1) + "說" + core(1) + "；外在處境的" + nameOf(2) + "則是" + core(2) + "。" + innerOuter +
-"回到時間線，" + refOf(3) + "的影響還在：" + core(3) + "；所以" + refOf(4) + "是關鍵——" + core(4) + "。" +
-"最後收在這裡：" + core(5) + "，這件事最後要帶你去的地方在這裡。";
+? "現況兩張其實是呼應的，你不是沒有資源，而是還沒把現況對準課題好好運用。"
+: "現況一邊順、一邊卡，落差就在這裡——順的那張是你的資源，卡的那張是現在要先處理的。";
+var nextTone = tone(3) + tone(4) + tone(5);
+var nextVerdict = nextTone > 0
+? "三張下一步建議整體是往前推的，照這個順序做，課題會從反覆變成推進。"
+: nextTone < 0
+? "三張下一步建議帶著代價，重點不是跳過，而是先算清成本再一步步走。"
+: "三張下一步建議有推有拉，順序很重要：先做能鬆開現況的那一步，後面才接得上。";
+return "第一層先定調，" + refOf(0) + "說的是這次真正的課題：" + core(0) + "。" +
+"第二層看現況兩張對照：" + refOf(1) + "說" + core(1) + "；" + refOf(2) + "則是" + core(2) + "。" + nowPair +
+"第三層是下一步建議三張：" + refOf(3) + "先提醒" + core(3) + "；" + refOf(4) + "接著說" + core(4) + "；最後" + refOf(5) + "收束在" + core(5) + "。" + nextVerdict;
 }
 if(!isFree() && state.spreadKey === "lover"){
 var align;
@@ -987,7 +994,9 @@ var score = weightedScore();
 var stuck = stuckIndex();
 var n = state.picked.length;
 var steps = [];
-if(!isFree() && state.spreadKey === "mind" && stuck >= 0){
+if(!isFree() && state.spreadKey === "6"){
+steps.push("先認課題，不要急著解現況：" + coreAt(0) + "，這一層看清了，後面才不會白用力。");
+} else if(!isFree() && state.spreadKey === "mind" && stuck >= 0){
 var layerAction = [
 "先照顧身體與現實層：睡眠、作息、該處理的現實事項排第一，身體穩了其他層才跟得上",
 "先安放情緒：把感受說出來或寫下來，不要用理性把它壓回去",
@@ -1010,7 +1019,9 @@ family:"把話溫和說清一次：你的需要與界線講明白，家人的回
 move:"確認實際條件：預算、住處、工作與簽證等硬條件逐項核對，條件齊了再訂日期",
 general:"確認實際條件：時間、成本與相關人的回應逐項核對，不要只憑感覺定案"
 }[domain];
-if(!isFree() && state.spreadKey === "mind"){
+if(!isFree() && state.spreadKey === "6"){
+steps.push("對照現況兩張，先處理卡的那一面：" + coreAt(stuck===1||stuck===2?stuck:1) + "，順的那一面當資源借力。");
+} else if(!isFree() && state.spreadKey === "mind"){
 var support = supportIndex();
 steps.push(support >= 0
 ? "借用最有力量的那一層（" + ["生理／物理層","情感／情緒層","心智／認知層","靈魂／靈性層"][support] + "）：" + coreAt(support) + "，從這裡給自己補力氣。"
@@ -1020,7 +1031,9 @@ steps.push("擴大生活圈：固定參加一個能認識人的活動或社群�
 } else {
 steps.push(confirm + "。");
 }
-if(score >= 0.3){
+if(!isFree() && state.spreadKey === "6"){
+steps.push("照下一步建議三張的順序排進生活：" + coreAt(3) + "；" + coreAt(4) + "；最後" + coreAt(5) + "，先做第一步就好。");
+} else if(score >= 0.3){
 steps.push("給自己一個明確日期，把第一步排進去；方向已經對了，不要等感覺完美才動。");
 } else if(score <= -0.3){
 steps.push("先給自己一段觀察期（例如一到兩週），看卡點有沒有鬆動，再決定要不要往前推。");
@@ -1099,12 +1112,12 @@ function positionFrame(i,n,topicThing){
   {open:'想法這一層',role:'mind'},
   {open:'最深處',role:'soul'}][i];
  if(k==='6') return [
-  {open:'這件事的核心',role:'core'},
-  {open:'往內看',role:'inner'},
-  {open:'往外看',role:'outer'},
-  {open:'過去的影響還在',role:'past'},
-  {open:'此刻的選擇',role:'choice'},
-  {open:'最後要轉化的地方',role:'transform'}][i];
+  {open:'第一層，這次真正的課題',role:'core'},
+  {open:'第二層，現況的一面',role:'now'},
+  {open:'現況的另一面',role:'now'},
+  {open:'第三層，下一步先這樣走',role:'choice'},
+  {open:'下一步接著',role:'choice'},
+  {open:'下一步最後收在這裡',role:'transform'}][i];
  if(k==='lover') return [
   {open:'先看你帶進這段關係的過去',role:'selfPast'},
   {open:'你現在的狀態',role:'selfNow'},
