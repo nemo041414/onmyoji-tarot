@@ -220,7 +220,7 @@ header{padding:8px 0 0}
 .crest svg{margin:auto}
 .title-row{gap:14px;margin-top:8px}
 .title-row h1{font-size:40px;letter-spacing:.28em;text-indent:.28em;margin:0;color:#e6c98d}
-.seal-v{font-size:11px;letter-spacing:.18em;padding:8px 4.5px 6px;background:#a34a38;opacity:1;border-radius:3px}
+.seal-v{font-size:9.5px;letter-spacing:.16em;padding:6.5px 3.5px 5px;background:#a34a38;opacity:1;border-radius:3px}
 .kana{margin-top:8px;font-size:14px;letter-spacing:.42em;text-indent:.42em;color:#a99ac4}
 .sub{display:none}
 .divider{display:flex;align-items:center;gap:18px;max-width:620px;margin:22px auto 8px;color:#d8b978;opacity:1;font-size:15px;letter-spacing:.55em;text-indent:.55em;white-space:nowrap}
@@ -261,7 +261,7 @@ footer .foot-kana{color:#a99ac4;letter-spacing:.5em;text-indent:.5em}
  .crest svg{width:205px;height:auto}
  .title-row{gap:10px;margin-top:10px}
  .title-row h1{font-size:32px;letter-spacing:.22em;text-indent:.22em}
- .seal-v{font-size:10px;padding:7px 3.5px 5px}
+ .seal-v{font-size:9px;padding:6px 3px 4.5px}
  .kana{font-size:12px}
  .divider{margin:18px auto 4px;font-size:13px;gap:12px}
  #setup{flex:none;display:block;padding:16px 0 0;margin:0;gap:0}
@@ -327,15 +327,8 @@ footer .foot-crest svg{stroke:#c9a35c}
  .slot .pos{white-space:nowrap}
 }
 
-/* 圖片動畫（不影響閱讀）：人魂漂浮、翻牌金光、圖騰呼吸 */
+/* 圖片動畫（不影響閱讀）：翻牌金光、圖騰呼吸 */
 .wrap{position:relative;z-index:1}
-.hitodama{position:fixed;top:17%;z-index:0;width:54px;pointer-events:none;opacity:.2;filter:drop-shadow(0 0 12px rgba(167,199,255,.35));animation:hitodamaFloat 7s ease-in-out infinite alternate}
-.hitodama.left{left:max(10px,calc(50% - 470px))}
-.hitodama.right{right:max(10px,calc(50% - 470px));opacity:.15;animation-duration:8.5s;animation-delay:-3s}
-.hitodama svg{display:block;width:100%;height:auto}
-.hitodama.right svg{transform:scaleX(-1)}
-body.stage-on .hitodama{display:none}
-@keyframes hitodamaFloat{from{transform:translate(0,10px) rotate(-2deg)}to{transform:translate(4px,-16px) rotate(2.5deg)}}
 .crest svg{animation:crestBreath 5.5s ease-in-out infinite}
 @keyframes crestBreath{0%,100%{opacity:.78;filter:drop-shadow(0 0 0 rgba(216,185,120,0))}50%{opacity:1;filter:drop-shadow(0 0 7px rgba(216,185,120,.38))}}
 .slot{position:relative}
@@ -343,17 +336,27 @@ body.stage-on .hitodama{display:none}
 .slot.just-flipped::after{content:"";position:absolute;left:4%;right:4%;top:26px;bottom:34px;border-radius:10px;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,226,160,.5),rgba(232,207,154,.18) 55%,transparent 75%);animation:flipHalo 1.15s ease-out 1}
 @keyframes flipGlow{0%{filter:brightness(1.45);border-color:rgba(255,226,160,.95);box-shadow:0 0 0 2px rgba(232,207,154,.55),0 0 34px 8px rgba(232,207,154,.55)}100%{filter:brightness(1);box-shadow:0 12px 30px rgba(0,0,0,.18)}}
 @keyframes flipHalo{0%{opacity:0;transform:scale(.92)}28%{opacity:1}100%{opacity:0;transform:scale(1.06)}}
-@media(max-width:560px){.hitodama{width:36px;top:13%;opacity:.14}.hitodama.right{opacity:.1}}
-@media(prefers-reduced-motion:reduce){.hitodama,.crest svg,.slot.just-flipped img,.slot.just-flipped::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.crest svg,.slot.just-flipped img,.slot.just-flipped::after{animation:none!important}}
+
+/* 開頁高光只沿線條閃過一次：圖騰用 SVG stroke 漸層，紅印只亮文字與邊框 */
+.crest-sheen{stroke:url(#crestLineSheen);pointer-events:none}
+.seal-v{position:relative;isolation:isolate}
+.seal-v::before,.seal-v::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background-image:linear-gradient(135deg,transparent 42%,rgba(242,223,174,.95) 50%,transparent 58%);background-size:260% 260%;background-position:125% 125%;background-repeat:no-repeat;animation:sealLineSheen 2.2s cubic-bezier(.22,.61,.36,1) 2.35s 1 both}
+.seal-v::before{padding:1px;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+.seal-v::after{content:"百鬼夜行";box-sizing:border-box;padding:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;writing-mode:inherit;color:transparent;-webkit-background-clip:text;background-clip:text}
+@keyframes sealLineSheen{0%{background-position:125% 125%}100%{background-position:-25% -25%}}
+@media(prefers-reduced-motion:reduce){.crest-sheen{display:none}.seal-v::before,.seal-v::after{animation:none!important;opacity:0}}
+
 </style>
 </head>
 <body>
-<div class="hitodama left" aria-hidden="true"><svg viewBox="0 0 60 84" fill="none" aria-hidden="true"><path d="M34 3C31 17 48 25 48 44a18 18 0 1 1-36 0C12 28 27 20 34 3Z" fill="rgba(174,205,255,.28)" stroke="rgba(216,185,120,.55)" stroke-width="1.2"/><path d="M32 24c-1 8 7 11 7 20a9.5 9.5 0 1 1-19 0c0-8 8-11 12-20Z" fill="rgba(232,207,154,.34)"/><circle cx="30" cy="49" r="3" fill="rgba(255,240,205,.75)"/></svg></div><div class="hitodama right" aria-hidden="true"><svg viewBox="0 0 60 84" fill="none" aria-hidden="true"><path d="M34 3C31 17 48 25 48 44a18 18 0 1 1-36 0C12 28 27 20 34 3Z" fill="rgba(174,205,255,.28)" stroke="rgba(216,185,120,.55)" stroke-width="1.2"/><path d="M32 24c-1 8 7 11 7 20a9.5 9.5 0 1 1-19 0c0-8 8-11 12-20Z" fill="rgba(232,207,154,.34)"/><circle cx="30" cy="49" r="3" fill="rgba(255,240,205,.75)"/></svg></div>
 <div class="wrap">
 <header>
 <div class="crest" aria-hidden="true">
 <svg width="220" height="110" viewBox="0 0 240 120" fill="none" stroke="#d8b978" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<defs><linearGradient id="crestLineSheen" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="240" y2="120"><stop offset="0" stop-color="#e3c99a" stop-opacity="0"/><stop offset=".42" stop-color="#e3c99a" stop-opacity="0"/><stop offset=".5" stop-color="#f2dfae" stop-opacity=".95"/><stop offset=".58" stop-color="#e3c99a" stop-opacity="0"/><stop offset="1" stop-color="#e3c99a" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" from="-240 -120" to="240 120" begin=".15s" dur="2.2s" fill="freeze"/></linearGradient></defs>
 <!-- 圖騰：最早設計版，單橫樑穿圓內五芒星、點圈、雲紋兩端、兩柱、底弧 -->
+<g id="crestLines">
 <path d="M8 43 Q25 33 43 39" stroke-width="1.3" opacity=".7"/>
 <path d="M197 39 Q215 33 232 43" stroke-width="1.3" opacity=".7"/>
 <path d="M34 38 Q120 48 206 38"/>
@@ -362,6 +365,7 @@ body.stage-on .hitodama{display:none}
 <circle cx="120" cy="56" r="44" stroke-width="2" stroke-dasharray="0.1 7" opacity=".55"/>
 <path d="M120 25 L138.2 81 L90.5 46.4 L149.5 46.4 L101.8 81 Z" stroke-width="1.45"/>
 <path d="M64 109 Q120 101 176 109" stroke-width="1.35" opacity=".75"/>
+</g><use href="#crestLines" class="crest-sheen"/>
 </svg>
 </div>
 <div class="title-row"><h1>陰陽師塔羅</h1><span class="seal-v">百鬼夜行</span></div>
@@ -509,6 +513,7 @@ function scheduleReadingScroll(){
   scrollToReadings()},reducedMotion.matches?0:620);
 }
 const $=id=>document.getElementById(id);
+
 const spEl=$('spreads');
 SPREADS.forEach((s,i)=>{const d=document.createElement('button');d.type='button';d.className='chip'+(i===sel?' sel':'');
  d.textContent=s.name;d.setAttribute('aria-pressed',i===sel);d.setAttribute('aria-label',s.name);
@@ -531,6 +536,7 @@ $('q').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function revRoll(){return $('revToggle').checked&&Math.random()<.3}
 function start(){
+
  cancelAutoScroll();autoScrollDone=false;
  aiToken++;finalSummary='';
  queue=shuffle(CARDS.map((_,i)=>i));fan=[];drawn=[];phase='shuffle';document.body.classList.add('stage-on');$('stage').dataset.phase='shuffle';window.scrollTo(0,0);
