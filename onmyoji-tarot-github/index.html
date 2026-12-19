@@ -1030,12 +1030,10 @@ steps.push("把決定拆成小步，先做可逆的那一步，用實際結果�
 return steps;
 }
 
-/* ===== 模板逐張解讀：盡可能像 AI =====
-   無 AI 時，單張解釋不再只是原始牌義，而是把「問題主題／問法／領域」
-   ×「牌陣位置的時間與角色」×「前後牌的語氣轉折與元素關係」
-   ×「牌義劇情句」組合成一段連續敘事：先落到你的問題，再講處境，
-   再接前後關係，最後給這一張對答案的含意。不講位置元句子、不描述牌面。
-   AI 回來時仍優先覆蓋（finish() 裡 data.cards），模板只是保底。 */
+/* ===== 模板逐張解讀：約50字牌卡含義 =====
+   AI 用完／失敗時，單張只呈現該牌依正／逆位調整的既有牌義，
+   由 156 條劇情牌義與核心句濃縮為 45–55 字，不綁問題、位置或前後牌，
+   不描述牌面。AI 成功時仍優先覆蓋為貼近問題的約50字（finish() 裡 data.cards）。 */
 function cleanQuestion(q){
  return String(q||'').trim().replace(/^(請問|我想問|想問|我想知道|想知道|幫我看|請幫我看)[，,：:\s]*/,'').replace(/[？?。！!]+$/,'').trim();
 }
@@ -1215,35 +1213,42 @@ function templateCardText(i,complete){
  syncState();
  var n=state.picked.length; if(!n||i>=n) return '';
  var picked=state.picked[i];
- var q=state.question, kind=questionKind(q), domain=questionDomain(q);
- var lens=DOMAIN_LENS[domain]||DOMAIN_LENS.general;
- var topic=questionTopic(q);
- var frame=positionFrame(i,n);
- var core=adaptPronoun(coreAt(i),i);
+ /* 只取這張牌在目前正／逆位下的既有牌義：劇情句三段＋核心句 */
  var story=storySentences(picked).map(function(x){return adaptPronoun(x,i);});
- var landing=story.length?story[story.length-1]:'';
- var metaphor=story.length?story[0]:'';
- var middle=story.length>2?story[1]:'';
- var thing=topic?('「'+topic+'」'):lens.thing;
- var sentences=[];
- /* 1) 落到問題 + 位置敘事 + 核心 */
- if(i===0&&q&&(isFree()||state.spreadKey==='3'||state.spreadKey==='1')){
-  sentences.push(frame.open+'，'+thing+'的起點其實很清楚：'+core);
- }else if(q){
-  sentences.push(frame.open+'，'+core);
- }else{
-  sentences.push(frame.open+'，'+core);
+ var s0=story[0]||'', s1=story[1]||'', land=story[story.length-1]||'';
+ var core=adaptPronoun(coreAt(i),i);
+ var candidates=[];
+ function add(priority,text){
+  text=String(text||'').replace(/。+$/,'');
+  if(text) candidates.push({priority:priority,text:text+'。'});
  }
- /* 2) 劇情畫面（生活情境，不描述牌面）+ 中段發展 */
- if(metaphor) sentences.push(metaphor);
- /* 3) 前後牌關係 */
- var rel=relationSentence(i,complete);
- if(rel) sentences.push(rel);
- /* 4) 對問題的含意 + 落點 */
- var imp=implicationSentence(i,n,kind,lens,topic,frame.role);
- if(imp) sentences.push(imp);
- if(landing&&sentences.join('').indexOf(landing)<0) sentences.push(landing);
- return sentences.filter(Boolean).join('。').replace(/。。+/g,'。')+'。';
+ /* 優先完整句組合，其次才用子句濃縮，避免語意被截斷 */
+ add(0,s0+'。'+s1);
+ add(1,s0+'。'+core+'。'+land);
+ add(2,s0+'。'+land);
+ add(3,core+'。'+land);
+ add(4,s0+'。'+core);
+ add(5,s1+'。'+land);
+ var clauses=s1.split('，');
+ for(var k=1;k<=clauses.length;k++){
+  var prefix=clauses.slice(0,k).join('，');
+  add(6,s0+'。'+prefix);
+  add(7,s0+'。'+prefix+'。'+land);
+  add(8,s0+'。'+prefix+'，'+land.split('，')[0]);
+ }
+ var landClauses=land.split('，');
+ for(var j=1;j<=landClauses.length;j++){
+  var landPrefix=landClauses.slice(0,j).join('，');
+  add(9,s0+'。'+core+'，'+landPrefix);
+  add(10,core+'。'+landPrefix);
+ }
+ for(var m=1;m<clauses.length;m++) add(11,s0+'。'+clauses.slice(m).join('，'));
+ var inRange=candidates.filter(function(c){return c.text.length>=45&&c.text.length<=55;});
+ var pool=inRange.length?inRange:candidates;
+ pool.sort(function(a,b){
+  return (a.priority-b.priority)||(Math.abs(a.text.length-50)-Math.abs(b.text.length-50));
+ });
+ return pool[0].text;
 }
 function refreshTemplateReadings(){
  syncState();
